@@ -1,4 +1,6 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:go_router/go_router.dart';
 import '../theme.dart';
@@ -8,6 +10,8 @@ import 'sales_list_screen.dart';
 import 'stats_screen.dart';
 import 'report_screen.dart';
 import 'profile_screen.dart';
+import 'new_visit_screen.dart';
+import 'new_sale_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -126,49 +130,173 @@ class _HomeScreenState extends State<HomeScreen> {
         : [const SalesListScreen(), const StatsScreen(), const ReportScreen(), const ProfileScreen()];
 
     return Scaffold(
+      extendBody: true,
       // We conditionally hide the app bar for screens that have their own immersive UI
       appBar: (_currentIndex == 1 || _currentIndex == 2) 
         ? null 
         : AppBar(
             title: Text(_getAppBarTitle(isMarketer)),
+            backgroundColor: AppTheme.getBackground(context).withValues(alpha: 0.7),
+            elevation: 0,
+            flexibleSpace: ClipRect(
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                child: Container(color: Colors.transparent),
+              ),
+            ),
           ),
       body: pages[_currentIndex],
-      bottomNavigationBar: Container(
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: Container(
+        height: 64,
+        width: 64,
+        margin: const EdgeInsets.only(top: 32), // push it slightly up if needed
         decoration: BoxDecoration(
+          shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.2),
-              blurRadius: 10,
-              offset: const Offset(0, -5),
+              color: AppTheme.primary.withValues(alpha: 0.4),
+              blurRadius: 20,
+              spreadRadius: 2,
+              offset: const Offset(0, 8),
             ),
           ],
         ),
-        child: BottomNavigationBar(
-          type: BottomNavigationBarType.fixed,
-          currentIndex: _currentIndex,
-          onTap: (index) => setState(() => _currentIndex = index),
-          items: [
-            BottomNavigationBarItem(
-              icon: Icon(isMarketer ? Icons.map_outlined : Icons.monetization_on_outlined),
-              activeIcon: Icon(isMarketer ? Icons.map : Icons.monetization_on),
-              label: isMarketer ? 'Visits' : 'Sales',
+        child: FloatingActionButton(
+          onPressed: () {
+            HapticFeedback.mediumImpact();
+            _showActionPopup(context, isMarketer);
+          },
+          backgroundColor: AppTheme.primary,
+          elevation: 0,
+          shape: const CircleBorder(),
+          child: const Icon(Icons.add, color: Colors.white, size: 32),
+        ),
+      ),
+      bottomNavigationBar: BottomAppBar(
+        color: AppTheme.getSurface(context),
+        shape: const CircularNotchedRectangle(),
+        notchMargin: 10,
+        elevation: 20,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: SizedBox(
+          height: 65,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildNavItem(
+                    icon: isMarketer ? Icons.map_outlined : Icons.monetization_on_outlined,
+                    activeIcon: isMarketer ? Icons.map : Icons.monetization_on,
+                    label: isMarketer ? 'Visits' : 'Sales',
+                    index: 0,
+                  ),
+                  const SizedBox(width: 16),
+                  _buildNavItem(
+                    icon: Icons.bar_chart_outlined,
+                    activeIcon: Icons.bar_chart,
+                    label: 'Stats',
+                    index: 1,
+                  ),
+                ],
+              ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildNavItem(
+                    icon: Icons.pie_chart_outline,
+                    activeIcon: Icons.pie_chart,
+                    label: 'Reports',
+                    index: 2,
+                  ),
+                  const SizedBox(width: 16),
+                  _buildNavItem(
+                    icon: Icons.person_outline,
+                    activeIcon: Icons.person,
+                    label: 'Profile',
+                    index: 3,
+                  ),
+                ],
+              )
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNavItem({
+    required IconData icon,
+    required IconData activeIcon,
+    required String label,
+    required int index,
+  }) {
+    final isSelected = _currentIndex == index;
+    final color = isSelected ? AppTheme.primary : AppTheme.getTextSecondary(context);
+    return InkWell(
+      onTap: () {
+        HapticFeedback.lightImpact();
+        setState(() => _currentIndex = index);
+      },
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      child: SizedBox(
+        width: 60,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
+              child: Icon(
+                isSelected ? activeIcon : icon,
+                key: ValueKey<bool>(isSelected),
+                color: color,
+                size: 26,
+              ),
             ),
-            const BottomNavigationBarItem(
-              icon: Icon(Icons.bar_chart_outlined),
-              activeIcon: Icon(Icons.bar_chart),
-              label: 'Stats',
-            ),
-            const BottomNavigationBarItem(
-              icon: Icon(Icons.pie_chart_outline),
-              activeIcon: Icon(Icons.pie_chart),
-              label: 'Reports',
-            ),
-            const BottomNavigationBarItem(
-              icon: Icon(Icons.person_outline),
-              activeIcon: Icon(Icons.person),
-              label: 'Profile',
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: TextStyle(
+                color: color,
+                fontSize: 11,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+              ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  void _showActionPopup(BuildContext context, bool isMarketer) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+        child: Container(
+          height: MediaQuery.of(context).size.height * 0.9,
+          decoration: BoxDecoration(
+            color: AppTheme.getBackground(context),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+            boxShadow: [
+              BoxShadow(
+                color: AppTheme.primary.withValues(alpha: 0.3),
+                blurRadius: 40,
+                spreadRadius: 5,
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+            child: isMarketer ? const NewVisitScreen() : const NewSaleScreen(),
+          ),
         ),
       ),
     );

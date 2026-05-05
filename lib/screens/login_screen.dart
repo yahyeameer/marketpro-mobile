@@ -74,11 +74,11 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              AppTheme.background,
-              AppTheme.surface,
+              AppTheme.getBackground(context),
+              AppTheme.getSurface(context),
             ],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,

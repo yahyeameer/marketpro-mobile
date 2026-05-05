@@ -17,7 +17,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   String _userEmail = 'demo.user@marketpro.com';
   String _userRole = 'Field Marketer';
   String _avatarInitials = 'DM';
-  
+
   bool _notificationsEnabled = true;
 
   @override
@@ -31,7 +31,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     if (user != null) {
       setState(() {
         _userEmail = user.email ?? _userEmail;
-        _userRole = 'User'; 
+        _userRole = 'User';
       });
     }
   }
@@ -50,7 +50,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       builder: (context) {
         return AlertDialog(
           backgroundColor: AppTheme.getSurface(context),
-          title: Text('Edit Profile', style: TextStyle(color: AppTheme.getTextPrimary(context))),
+          title: Text(
+            'Edit Profile',
+            style: TextStyle(color: AppTheme.getTextPrimary(context)),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -59,22 +62,34 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 style: TextStyle(color: AppTheme.getTextPrimary(context)),
                 decoration: InputDecoration(
                   labelText: 'Full Name',
-                  labelStyle: TextStyle(color: AppTheme.getTextSecondary(context)),
-                  enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: AppTheme.getBorder(context))),
-                  focusedBorder: const OutlineInputBorder(borderSide: BorderSide(color: AppTheme.cyanAccent)),
+                  labelStyle: TextStyle(
+                    color: AppTheme.getTextSecondary(context),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderSide: BorderSide(color: AppTheme.getBorder(context)),
+                  ),
+                  focusedBorder: const OutlineInputBorder(
+                    borderSide: BorderSide(color: AppTheme.cyanAccent),
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
               Text(
                 'Note: To change profile picture, a native image picker plugin is required. For now, initials will update automatically.',
-                style: TextStyle(color: AppTheme.getTextSecondary(context), fontSize: 12),
+                style: TextStyle(
+                  color: AppTheme.getTextSecondary(context),
+                  fontSize: 12,
+                ),
               ),
             ],
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text('Cancel', style: TextStyle(color: AppTheme.getTextSecondary(context))),
+              child: Text(
+                'Cancel',
+                style: TextStyle(color: AppTheme.getTextSecondary(context)),
+              ),
             ),
             ElevatedButton(
               onPressed: () {
@@ -82,17 +97,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   _userName = controller.text;
                   final parts = _userName.trim().split(' ');
                   if (parts.length > 1) {
-                    _avatarInitials = '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+                    _avatarInitials = '${parts[0][0]}${parts[1][0]}'
+                        .toUpperCase();
                   } else if (parts.isNotEmpty && parts[0].isNotEmpty) {
                     _avatarInitials = parts[0].substring(0, 2).toUpperCase();
                   }
                 });
                 Navigator.pop(context);
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Profile updated successfully!'), backgroundColor: Colors.green),
+                  const SnackBar(
+                    content: Text('Profile updated successfully!'),
+                    backgroundColor: Colors.green,
+                  ),
                 );
               },
-              style: ElevatedButton.styleFrom(backgroundColor: AppTheme.primary),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppTheme.primary,
+              ),
               child: const Text('Save', style: TextStyle(color: Colors.white)),
             ),
           ],
@@ -118,11 +139,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('App Settings', style: Theme.of(context).textTheme.displayLarge?.copyWith(fontSize: 22)),
+                  Text(
+                    'App Settings',
+                    style: Theme.of(
+                      context,
+                    ).textTheme.displayLarge?.copyWith(fontSize: 22),
+                  ),
                   const SizedBox(height: 24),
                   SwitchListTile(
-                    title: Text('Enable Notifications', style: TextStyle(color: AppTheme.getTextPrimary(context))),
-                    activeColor: AppTheme.cyanAccent,
+                    title: Text(
+                      'Enable Notifications',
+                      style: TextStyle(color: AppTheme.getTextPrimary(context)),
+                    ),
+                    activeThumbColor: AppTheme.cyanAccent,
                     value: _notificationsEnabled,
                     onChanged: (bool value) {
                       setModalState(() => _notificationsEnabled = value);
@@ -130,28 +159,42 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     },
                   ),
                   SwitchListTile(
-                    title: Text('Dark Theme', style: TextStyle(color: AppTheme.getTextPrimary(context))),
-                    activeColor: AppTheme.cyanAccent,
+                    title: Text(
+                      'Dark Theme',
+                      style: TextStyle(color: AppTheme.getTextPrimary(context)),
+                    ),
+                    activeThumbColor: AppTheme.cyanAccent,
                     value: isDark,
                     onChanged: (bool value) {
                       setModalState(() => isDark = value);
-                      ref.read(themeModeProvider.notifier).state = value ? ThemeMode.dark : ThemeMode.light;
+                      ref.read(themeModeProvider.notifier).state = value
+                          ? ThemeMode.dark
+                          : ThemeMode.light;
                     },
                   ),
                   ListTile(
-                    title: Text('Clear App Cache', style: TextStyle(color: AppTheme.getTextPrimary(context))),
-                    trailing: Icon(Icons.delete_outline, color: AppTheme.getTextSecondary(context)),
+                    title: Text(
+                      'Clear App Cache',
+                      style: TextStyle(color: AppTheme.getTextPrimary(context)),
+                    ),
+                    trailing: Icon(
+                      Icons.delete_outline,
+                      color: AppTheme.getTextSecondary(context),
+                    ),
                     onTap: () {
                       Navigator.pop(context);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Cache cleared successfully.'), backgroundColor: AppTheme.primary),
+                        const SnackBar(
+                          content: Text('Cache cleared successfully.'),
+                          backgroundColor: AppTheme.primary,
+                        ),
                       );
                     },
                   ),
                 ],
               ),
             );
-          }
+          },
         );
       },
     );
@@ -163,22 +206,40 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       builder: (context) {
         return AlertDialog(
           backgroundColor: AppTheme.getSurface(context),
-          title: Text('Notifications', style: TextStyle(color: AppTheme.getTextPrimary(context))),
+          title: Text(
+            'Notifications',
+            style: TextStyle(color: AppTheme.getTextPrimary(context)),
+          ),
           content: SizedBox(
             width: double.maxFinite,
             child: ListView(
               shrinkWrap: true,
               children: [
-                _buildNotificationItem('New Lead Assigned', 'You have been assigned to follow up with Global Logistics.', '2h ago'),
-                _buildNotificationItem('Target Reached!', 'Congratulations! You hit your monthly visit goal.', '1d ago'),
-                _buildNotificationItem('System Update', 'MarketPro app was updated to version 1.1.0.', '3d ago'),
+                _buildNotificationItem(
+                  'New Lead Assigned',
+                  'You have been assigned to follow up with Global Logistics.',
+                  '2h ago',
+                ),
+                _buildNotificationItem(
+                  'Target Reached!',
+                  'Congratulations! You hit your monthly visit goal.',
+                  '1d ago',
+                ),
+                _buildNotificationItem(
+                  'System Update',
+                  'MarketPro app was updated to version 1.1.0.',
+                  '3d ago',
+                ),
               ],
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Close', style: TextStyle(color: AppTheme.cyanAccent)),
+              child: const Text(
+                'Close',
+                style: TextStyle(color: AppTheme.cyanAccent),
+              ),
             ),
           ],
         );
@@ -195,12 +256,30 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(title, style: TextStyle(color: AppTheme.getTextPrimary(context), fontWeight: FontWeight.bold)),
-              Text(time, style: TextStyle(color: AppTheme.getTextSecondary(context), fontSize: 12)),
+              Text(
+                title,
+                style: TextStyle(
+                  color: AppTheme.getTextPrimary(context),
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                time,
+                style: TextStyle(
+                  color: AppTheme.getTextSecondary(context),
+                  fontSize: 12,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 4),
-          Text(body, style: TextStyle(color: AppTheme.getTextSecondary(context), fontSize: 13)),
+          Text(
+            body,
+            style: TextStyle(
+              color: AppTheme.getTextSecondary(context),
+              fontSize: 13,
+            ),
+          ),
           const SizedBox(height: 8),
           Divider(color: AppTheme.getBorder(context), height: 1),
         ],
@@ -214,11 +293,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       builder: (context) {
         return AlertDialog(
           backgroundColor: AppTheme.getSurface(context),
-          title: Text('Help & Support', style: TextStyle(color: AppTheme.getTextPrimary(context))),
+          title: Text(
+            'Help & Support',
+            style: TextStyle(color: AppTheme.getTextPrimary(context)),
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.support_agent, size: 64, color: AppTheme.cyanAccent),
+              const Icon(
+                Icons.support_agent,
+                size: 64,
+                color: AppTheme.cyanAccent,
+              ),
               const SizedBox(height: 16),
               Text(
                 'Need assistance? Our support team is available 24/7.',
@@ -230,11 +316,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 onPressed: () {
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Opening email client...'), backgroundColor: AppTheme.primary),
+                    const SnackBar(
+                      content: Text('Opening email client...'),
+                      backgroundColor: AppTheme.primary,
+                    ),
                   );
                 },
                 icon: const Icon(Icons.email, color: Colors.white),
-                label: const Text('Email Support', style: TextStyle(color: Colors.white)),
+                label: const Text(
+                  'Email Support',
+                  style: TextStyle(color: Colors.white),
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.primary,
                   minimumSize: const Size.fromHeight(48),
@@ -245,11 +337,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 onPressed: () {
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Starting live chat...'), backgroundColor: AppTheme.cyanAccent),
+                    const SnackBar(
+                      content: Text('Starting live chat...'),
+                      backgroundColor: AppTheme.cyanAccent,
+                    ),
                   );
                 },
                 icon: const Icon(Icons.chat_bubble, color: Colors.black),
-                label: const Text('Live Chat', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                label: const Text(
+                  'Live Chat',
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.cyanAccent,
                   minimumSize: const Size.fromHeight(48),
@@ -260,7 +361,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text('Close', style: TextStyle(color: AppTheme.getTextSecondary(context))),
+              child: Text(
+                'Close',
+                style: TextStyle(color: AppTheme.getTextSecondary(context)),
+              ),
             ),
           ],
         );
@@ -318,9 +422,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         decoration: BoxDecoration(
                           color: AppTheme.getSurface(context),
                           shape: BoxShape.circle,
-                          border: Border.all(color: AppTheme.getBackground(context), width: 2),
+                          border: Border.all(
+                            color: AppTheme.getBackground(context),
+                            width: 2,
+                          ),
                         ),
-                        child: const Icon(Icons.camera_alt, color: AppTheme.cyanAccent, size: 16),
+                        child: const Icon(
+                          Icons.camera_alt,
+                          color: AppTheme.cyanAccent,
+                          size: 16,
+                        ),
                       ),
                     ],
                   ),
@@ -332,28 +443,34 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 children: [
                   Text(
                     _userName,
-                    style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                          fontSize: 24,
-                        ),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.displayLarge?.copyWith(fontSize: 24),
                   ),
                   IconButton(
-                    icon: Icon(Icons.edit, color: AppTheme.getTextSecondary(context), size: 18),
+                    icon: Icon(
+                      Icons.edit,
+                      color: AppTheme.getTextSecondary(context),
+                      size: 18,
+                    ),
                     onPressed: _showRenameDialog,
                   ),
                 ],
               ),
-              Text(
-                _userEmail,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
+              Text(_userEmail, style: Theme.of(context).textTheme.bodyMedium),
               const SizedBox(height: 4),
               Container(
                 margin: const EdgeInsets.only(top: 12),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: AppTheme.getSurface(context),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppTheme.primary.withValues(alpha: 0.5)),
+                  border: Border.all(
+                    color: AppTheme.primary.withValues(alpha: 0.5),
+                  ),
                 ),
                 child: Text(
                   _userRole.toUpperCase(),
@@ -366,7 +483,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
               ),
               const SizedBox(height: 48),
-              
+
               // Profile Options
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -387,14 +504,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       _buildListTile(
                         icon: Icons.notifications_none_outlined,
                         title: 'Notifications',
-                        trailingWidget: _notificationsEnabled 
+                        trailingWidget: _notificationsEnabled
                             ? Container(
                                 padding: const EdgeInsets.all(6),
                                 decoration: const BoxDecoration(
                                   color: AppTheme.error,
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Text('3', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+                                child: const Text(
+                                  '3',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                               )
                             : null,
                         onTap: _showNotificationsDialog,
@@ -409,10 +533,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                 ),
               ),
-              
+
               const SizedBox(height: 40),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 24.0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24.0,
+                  vertical: 24.0,
+                ),
                 child: ElevatedButton(
                   onPressed: () => _signOut(context),
                   style: ElevatedButton.styleFrom(
@@ -420,7 +547,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     foregroundColor: AppTheme.error,
                     side: const BorderSide(color: AppTheme.error),
                     minimumSize: const Size.fromHeight(56),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                   ),
                   child: const Text('Sign Out'),
                 ),
@@ -440,11 +569,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   }) {
     return ListTile(
       leading: Icon(icon, color: AppTheme.cyanAccent),
-      title: Text(title, style: TextStyle(color: AppTheme.getTextPrimary(context))),
+      title: Text(
+        title,
+        style: TextStyle(color: AppTheme.getTextPrimary(context)),
+      ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (trailingWidget != null) trailingWidget,
+          ?trailingWidget,
           if (trailingWidget != null) const SizedBox(width: 8),
           Icon(Icons.chevron_right, color: AppTheme.getTextSecondary(context)),
         ],

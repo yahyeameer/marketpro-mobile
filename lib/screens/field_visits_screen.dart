@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shimmer/shimmer.dart' as shimmer;
+import 'package:flutter_staggered_animations/flutter_staggered_animations.dart' as staggered;
 import '../theme.dart';
 
 class FieldVisitsScreen extends StatelessWidget {
@@ -52,8 +54,22 @@ class FieldVisitsScreen extends StatelessWidget {
         stream: visitsStream,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(color: AppTheme.cyanAccent),
+            return ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: 6,
+              itemBuilder: (context, index) {
+                return shimmer.Shimmer.fromColors(
+                  baseColor: AppTheme.isDark(context) ? Colors.grey[800]! : Colors.grey[300]!,
+                  highlightColor: AppTheme.isDark(context) ? Colors.grey[700]! : Colors.grey[100]!,
+                  child: Card(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    child: Container(
+                      height: 80,
+                      padding: const EdgeInsets.all(16),
+                    ),
+                  ),
+                );
+              },
             );
           }
 
@@ -69,89 +85,141 @@ class FieldVisitsScreen extends StatelessWidget {
           final visits = snapshot.data ?? [];
 
           if (visits.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.assignment_outlined,
-                    size: 64,
-                    color: AppTheme.textSecondary.withOpacity(0.5),
+            return RefreshIndicator(
+              onRefresh: () async {
+                // If using a future, we'd await it here.
+                // For streams, pulling to refresh can just simulate a delay or refresh auth state.
+                await Future.delayed(const Duration(seconds: 1));
+              },
+              color: AppTheme.primary,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: Container(
+                  height: MediaQuery.of(context).size.height * 0.7,
+                  alignment: Alignment.center,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(24),
+                        decoration: BoxDecoration(
+                          color: AppTheme.primary.withValues(alpha: 0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.assignment_outlined,
+                          size: 80,
+                          color: AppTheme.primary.withValues(alpha: 0.6),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      Text(
+                        'No visits recorded yet',
+                        style: TextStyle(
+                          color: AppTheme.getTextPrimary(context),
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Pull to refresh or tap + to add one.',
+                        style: TextStyle(
+                          color: AppTheme.getTextSecondary(context),
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'No visits recorded yet',
-                    style: TextStyle(
-                      color: AppTheme.getTextSecondary(context).withValues(alpha: 0.8),
-                      fontSize: 16,
-                    ),
-                  ),
-                ],
+                ),
               ),
             );
           }
 
-          return ListView.builder(
-            padding: const EdgeInsets.all(16),
-            itemCount: visits.length,
-            itemBuilder: (context, index) {
-              final visit = visits[index];
-              return Card(
-                margin: const EdgeInsets.only(bottom: 12),
-                child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  title: Text(
-                    visit['company_name'] ?? 'Unknown Company',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: Padding(
-                    padding: const EdgeInsets.only(top: 8.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Date: ${visit['visit_date'] ?? 'N/A'}'),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: _getStatusColor(visit['status']).withOpacity(0.2),
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color: _getStatusColor(visit['status']).withOpacity(0.5),
-                                ),
-                              ),
-                              child: Text(
-                                (visit['status'] ?? 'Unknown').toString().toUpperCase(),
-                                style: TextStyle(
-                                  color: _getStatusColor(visit['status']),
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                ),
+          return RefreshIndicator(
+            onRefresh: () async {
+              await Future.delayed(const Duration(seconds: 1));
+            },
+            color: AppTheme.primary,
+            child: staggered.AnimationLimiter(
+              child: ListView.builder(
+                padding: const EdgeInsets.all(16).copyWith(bottom: 100), // padding for FAB
+                itemCount: visits.length,
+                physics: const AlwaysScrollableScrollPhysics(),
+                itemBuilder: (context, index) {
+                  final visit = visits[index];
+                  return staggered.AnimationConfiguration.staggeredList(
+                    position: index,
+                    duration: const Duration(milliseconds: 375),
+                    child: staggered.SlideAnimation(
+                      verticalOffset: 50.0,
+                      child: staggered.FadeInAnimation(
+                        child: Card(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          elevation: 2,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          child: ListTile(
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            title: Text(
+                              visit['company_name'] ?? 'Unknown Company',
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                            ),
+                            subtitle: Padding(
+                              padding: const EdgeInsets.only(top: 8.0),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Date: ${visit['visit_date'] ?? 'N/A'}',
+                                    style: TextStyle(color: AppTheme.getTextSecondary(context)),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                        decoration: BoxDecoration(
+                                          color: _getStatusColor(visit['status']).withValues(alpha: 0.15),
+                                          borderRadius: BorderRadius.circular(8),
+                                          border: Border.all(
+                                            color: _getStatusColor(visit['status']).withValues(alpha: 0.5),
+                                          ),
+                                        ),
+                                        child: Text(
+                                          (visit['status'] ?? 'Unknown').toString().toUpperCase(),
+                                          style: TextStyle(
+                                            color: _getStatusColor(visit['status']),
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
+                            trailing: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: AppTheme.getBackground(context),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(Icons.arrow_forward_ios, color: AppTheme.cyanAccent, size: 16),
+                            ),
+                            onTap: () {
+                              context.push('/visit-detail', extra: visit);
+                            },
+                          ),
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                  trailing: const Icon(Icons.chevron_right, color: AppTheme.cyanAccent),
-                  onTap: () {
-                    context.push('/visit-detail', extra: visit);
-                  },
-                ),
-              );
-            },
+                  );
+                },
+              ),
+            ),
           );
         },
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          context.push('/new-visit');
-        },
-        backgroundColor: AppTheme.primary,
-        child: const Icon(Icons.add, color: Colors.white),
       ),
     );
   }
@@ -165,7 +233,7 @@ class FieldVisitsScreen extends StatelessWidget {
       case 'cancelled':
         return AppTheme.error;
       default:
-        return AppTheme.textSecondary;
+        return AppTheme.textSecondaryLight;
     }
   }
 }
