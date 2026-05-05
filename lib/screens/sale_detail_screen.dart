@@ -23,7 +23,7 @@ class SaleDetailScreen extends StatelessWidget {
               'Customer Information',
               Icons.person,
               [
-                _buildInfoRow(context, 'Name', sale['customer_name'] ?? 'N/A'),
+                _buildInfoRow(context, 'Name', sale['customer'] ?? 'N/A'),
               ],
             ),
             const SizedBox(height: 24),

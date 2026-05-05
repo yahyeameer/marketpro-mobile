@@ -12,41 +12,17 @@ class FieldVisitsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = Supabase.instance.client.auth.currentUser;
 
-    final Stream<List<Map<String, dynamic>>> visitsStream = user == null
-        ? Stream.value([
-            {
-              'company_name': 'TechCorp Solutions',
-              'contact_person': 'Alice Smith',
-              'phone': '+1 234 567 8900',
-              'email': 'alice@techcorp.com',
-              'visit_date': '2026-05-03',
-              'status': 'completed',
-              'notes': 'Discussed enterprise package. Highly interested.',
-            },
-            {
-              'company_name': 'Global Logistics',
-              'contact_person': 'Bob Jones',
-              'phone': '+1 987 654 3210',
-              'email': 'bob@globallogistics.com',
-              'visit_date': '2026-05-05',
-              'status': 'scheduled',
-              'notes': 'Follow up on the pricing proposal sent last week.',
-            },
-            {
-              'company_name': 'Startup Hub',
-              'contact_person': 'Charlie Davis',
-              'phone': '+1 555 123 4567',
-              'email': 'charlie@startuphub.io',
-              'visit_date': '2026-05-01',
-              'status': 'cancelled',
-              'notes': 'Client rescheduled for next month.',
-            }
-          ]) // BYPASS LOGIN: Return dummy stream
-        : Supabase.instance.client
-            .from('field_visits')
-            .stream(primaryKey: ['id'])
-            .eq('user_id', user.id)
-            .order('visit_date', ascending: false);
+    if (user == null) {
+      return Center(
+        child: Text('Please log in to view visits.', style: TextStyle(color: AppTheme.getTextSecondary(context))),
+      );
+    }
+
+    final Stream<List<Map<String, dynamic>>> visitsStream = Supabase.instance.client
+        .from('field_visits')
+        .stream(primaryKey: ['id'])
+        .eq('user_id', user.id)
+        .order('visit_date', ascending: false);
 
     return Scaffold(
       backgroundColor: AppTheme.getBackground(context),
@@ -87,8 +63,6 @@ class FieldVisitsScreen extends StatelessWidget {
           if (visits.isEmpty) {
             return RefreshIndicator(
               onRefresh: () async {
-                // If using a future, we'd await it here.
-                // For streams, pulling to refresh can just simulate a delay or refresh auth state.
                 await Future.delayed(const Duration(seconds: 1));
               },
               color: AppTheme.primary,
@@ -161,7 +135,7 @@ class FieldVisitsScreen extends StatelessWidget {
                           child: ListTile(
                             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                             title: Text(
-                              visit['company_name'] ?? 'Unknown Company',
+                              visit['company'] ?? 'Unknown Company',
                               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                             ),
                             subtitle: Padding(
@@ -170,7 +144,12 @@ class FieldVisitsScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Date: ${visit['visit_date'] ?? 'N/A'}',
+                                    'Contact: ${visit['contact'] ?? 'N/A'}',
+                                    style: TextStyle(color: AppTheme.getTextSecondary(context)),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Date: ${_formatDate(visit['visit_date'])}',
                                     style: TextStyle(color: AppTheme.getTextSecondary(context)),
                                   ),
                                   const SizedBox(height: 8),
@@ -186,7 +165,7 @@ class FieldVisitsScreen extends StatelessWidget {
                                           ),
                                         ),
                                         child: Text(
-                                          (visit['status'] ?? 'Unknown').toString().toUpperCase(),
+                                          _formatStatus(visit['status']),
                                           style: TextStyle(
                                             color: _getStatusColor(visit['status']),
                                             fontSize: 10,
@@ -224,13 +203,26 @@ class FieldVisitsScreen extends StatelessWidget {
     );
   }
 
+  String _formatDate(dynamic date) {
+    if (date == null) return 'N/A';
+    final str = date.toString();
+    // Handle ISO timestamp — show only the date part
+    if (str.contains('T')) return str.split('T').first;
+    return str.length >= 10 ? str.substring(0, 10) : str;
+  }
+
+  String _formatStatus(String? status) {
+    if (status == null) return 'UNKNOWN';
+    return status.replaceAll('_', ' ').toUpperCase();
+  }
+
   Color _getStatusColor(String? status) {
     switch (status?.toLowerCase()) {
-      case 'completed':
+      case 'interested':
         return Colors.greenAccent;
-      case 'scheduled':
+      case 'follow_up':
         return AppTheme.cyanAccent;
-      case 'cancelled':
+      case 'not_interested':
         return AppTheme.error;
       default:
         return AppTheme.textSecondaryLight;

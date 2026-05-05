@@ -11,7 +11,6 @@ class StatsScreen extends StatefulWidget {
 }
 
 class _StatsScreenState extends State<StatsScreen> {
-  String _role = '';
   int _visitsCount = 0;
   int _salesCount = 0;
   double _totalRevenue = 0.0;
@@ -27,34 +26,24 @@ class _StatsScreenState extends State<StatsScreen> {
     try {
       final user = Supabase.instance.client.auth.currentUser;
       if (user == null) {
-        if (mounted) {
-          setState(() {
-            _role = 'field_marketer'; 
-            _visitsCount = 42;
-            _salesCount = 18;
-            _totalRevenue = 12450.50;
-            _isLoading = false;
-          });
-        }
+        if (mounted) setState(() => _isLoading = false);
         return;
       }
-      final userData = await Supabase.instance.client.from('users').select('role').eq('id', user.id).single();
-      _role = userData['role'] as String;
 
-      if (_role == 'field_marketer') {
-        final visitsResponse = await Supabase.instance.client.from('field_visits').select('id').eq('user_id', user.id).count(CountOption.exact);
-        _visitsCount = visitsResponse.count;
-      } else if (_role == 'sales_agent') {
-        final salesResponse = await Supabase.instance.client.from('sales').select('id').eq('user_id', user.id).count(CountOption.exact);
-        _salesCount = salesResponse.count;
+      // Fetch both visits and sales for all users
+      final visitsResponse = await Supabase.instance.client.from('field_visits').select('id').eq('user_id', user.id).count(CountOption.exact);
+      _visitsCount = visitsResponse.count;
 
-        final revenueResponse = await Supabase.instance.client.from('sales').select('price').eq('user_id', user.id);
-        double total = 0;
-        for (var row in (revenueResponse as List)) {
-          total += (row['price'] as num).toDouble();
-        }
-        _totalRevenue = total;
+      final salesResponse = await Supabase.instance.client.from('sales').select('id').eq('user_id', user.id).count(CountOption.exact);
+      _salesCount = salesResponse.count;
+
+      final revenueResponse = await Supabase.instance.client.from('sales').select('price').eq('user_id', user.id);
+      double total = 0;
+      for (var row in (revenueResponse as List)) {
+        total += (row['price'] as num).toDouble();
       }
+      _totalRevenue = total;
+
       if (mounted) setState(() => _isLoading = false);
     } catch (e) {
       if (mounted) setState(() => _isLoading = false);
@@ -131,15 +120,11 @@ class _StatsScreenState extends State<StatsScreen> {
               children: [
                 Text('My Performance', style: Theme.of(context).textTheme.displayLarge?.copyWith(fontSize: 28)),
                 const SizedBox(height: 32),
-                if (_role == 'field_marketer') ...[
-                  _buildStatCard(context, title: 'Total Visits', value: _visitsCount.toString(), icon: Icons.map_outlined, color: AppTheme.cyanAccent, progress: 0.75),
-                  const SizedBox(height: 16),
-                  _buildStatCard(context, title: 'Conversion Rate', value: '24%', icon: Icons.show_chart, color: AppTheme.primary, progress: 0.45),
-                ] else if (_role == 'sales_agent') ...[
-                  _buildStatCard(context, title: 'Total Sales', value: _salesCount.toString(), icon: Icons.shopping_bag_outlined, color: AppTheme.cyanAccent, progress: 0.82),
-                  const SizedBox(height: 16),
-                  _buildStatCard(context, title: 'Total Revenue', value: '\$${_totalRevenue.toStringAsFixed(2)}', icon: Icons.attach_money, color: AppTheme.primary, progress: 0.65),
-                ],
+                _buildStatCard(context, title: 'Total Visits', value: _visitsCount.toString(), icon: Icons.map_outlined, color: AppTheme.cyanAccent, progress: _visitsCount > 0 ? (_visitsCount / 50).clamp(0.0, 1.0) : 0.0),
+                const SizedBox(height: 16),
+                _buildStatCard(context, title: 'Total Sales', value: _salesCount.toString(), icon: Icons.shopping_bag_outlined, color: Colors.greenAccent, progress: _salesCount > 0 ? (_salesCount / 30).clamp(0.0, 1.0) : 0.0),
+                const SizedBox(height: 16),
+                _buildStatCard(context, title: 'Total Revenue', value: '\$${_totalRevenue.toStringAsFixed(2)}', icon: Icons.attach_money, color: AppTheme.primary, progress: _totalRevenue > 0 ? (_totalRevenue / 10000).clamp(0.0, 1.0) : 0.0),
                 const SizedBox(height: 40),
                 Text('Weekly Activity', style: Theme.of(context).textTheme.displayLarge?.copyWith(fontSize: 20)),
                 const SizedBox(height: 16),

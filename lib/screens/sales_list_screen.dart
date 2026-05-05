@@ -12,32 +12,17 @@ class SalesListScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = Supabase.instance.client.auth.currentUser;
 
-    final Stream<List<Map<String, dynamic>>> salesStream = user == null
-        ? Stream.value([
-            {
-              'customer_name': 'Acme Corp',
-              'service': 'Premium Subscription',
-              'price': 499.99,
-              'sale_date': '2026-05-02',
-            },
-            {
-              'customer_name': 'Beta Tech',
-              'service': 'Setup & Onboarding',
-              'price': 150.00,
-              'sale_date': '2026-05-01',
-            },
-            {
-              'customer_name': 'Charlie Solutions',
-              'service': 'Basic Plan',
-              'price': 99.99,
-              'sale_date': '2026-04-28',
-            }
-          ]) // BYPASS LOGIN: Return empty stream
-        : Supabase.instance.client
-            .from('sales')
-            .stream(primaryKey: ['id'])
-            .eq('user_id', user.id)
-            .order('sale_date', ascending: false);
+    if (user == null) {
+      return Center(
+        child: Text('Please log in to view sales.', style: TextStyle(color: AppTheme.getTextSecondary(context))),
+      );
+    }
+
+    final Stream<List<Map<String, dynamic>>> salesStream = Supabase.instance.client
+        .from('sales')
+        .stream(primaryKey: ['id'])
+        .eq('user_id', user.id)
+        .order('sale_date', ascending: false);
 
     return Scaffold(
       backgroundColor: AppTheme.getBackground(context),
@@ -150,7 +135,7 @@ class SalesListScreen extends StatelessWidget {
                           child: ListTile(
                             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                             title: Text(
-                              sale['customer_name'] ?? 'Unknown Customer',
+                              sale['customer'] ?? 'Unknown Customer',
                               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                             ),
                             subtitle: Padding(
@@ -164,7 +149,7 @@ class SalesListScreen extends StatelessWidget {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    'Date: ${sale['sale_date'] ?? 'N/A'}',
+                                    'Date: ${_formatDate(sale['sale_date'])}',
                                     style: TextStyle(color: AppTheme.getTextSecondary(context)),
                                   ),
                                 ],
@@ -199,5 +184,12 @@ class SalesListScreen extends StatelessWidget {
         },
       ),
     );
+  }
+
+  String _formatDate(dynamic date) {
+    if (date == null) return 'N/A';
+    final str = date.toString();
+    if (str.contains('T')) return str.split('T').first;
+    return str.length >= 10 ? str.substring(0, 10) : str;
   }
 }

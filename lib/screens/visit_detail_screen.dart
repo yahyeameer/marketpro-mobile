@@ -23,8 +23,8 @@ class VisitDetailScreen extends StatelessWidget {
               'Company Information',
               Icons.business,
               [
-                _buildInfoRow(context, 'Company', visit['company_name'] ?? 'N/A'),
-                _buildInfoRow(context, 'Contact', visit['contact_person'] ?? 'N/A'),
+                _buildInfoRow(context, 'Company', visit['company'] ?? 'N/A'),
+                _buildInfoRow(context, 'Contact', visit['contact'] ?? 'N/A'),
                 _buildInfoRow(context, 'Phone', visit['phone'] ?? 'N/A'),
                 _buildInfoRow(context, 'Email', visit['email'] ?? 'N/A'),
               ],

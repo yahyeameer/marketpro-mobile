@@ -27,8 +27,7 @@ class _SplashScreenState extends State<SplashScreen> {
     if (session != null) {
       context.go('/home');
     } else {
-      // BYPASS LOGIN: Go straight to home for testing
-      context.go('/home'); // Change back to '/login' when ready for production
+      context.go('/login');
     }
   }
 
@@ -52,7 +51,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: AppTheme.primary.withOpacity(0.5),
+                    color: AppTheme.primary.withValues(alpha: 0.5),
                     blurRadius: 20,
                     spreadRadius: 2,
                   ),

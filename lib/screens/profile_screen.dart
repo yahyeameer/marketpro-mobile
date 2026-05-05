@@ -26,13 +26,38 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     _loadUserData();
   }
 
-  void _loadUserData() {
+  Future<void> _loadUserData() async {
     final user = Supabase.instance.client.auth.currentUser;
     if (user != null) {
-      setState(() {
-        _userEmail = user.email ?? _userEmail;
-        _userRole = 'User';
-      });
+      try {
+        final data = await Supabase.instance.client
+            .from('users')
+            .select('name, email, role')
+            .eq('id', user.id)
+            .single();
+        if (mounted) {
+          setState(() {
+            _userName = data['name'] ?? user.email?.split('@').first ?? 'User';
+            _userEmail = data['email'] ?? user.email ?? '';
+            _userRole = (data['role'] as String?)?.toUpperCase() ?? 'USER';
+            final parts = _userName.trim().split(' ');
+            if (parts.length > 1) {
+              _avatarInitials = '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+            } else if (parts.isNotEmpty && parts[0].isNotEmpty) {
+              _avatarInitials = parts[0].substring(0, parts[0].length >= 2 ? 2 : 1).toUpperCase();
+            }
+          });
+        }
+      } catch (e) {
+        // Fallback to auth email if users table query fails
+        if (mounted) {
+          setState(() {
+            _userEmail = user.email ?? _userEmail;
+            _userName = user.email?.split('@').first ?? 'User';
+            _avatarInitials = _userName.substring(0, _userName.length >= 2 ? 2 : 1).toUpperCase();
+          });
+        }
+      }
     }
   }
 
